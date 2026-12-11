@@ -52,9 +52,17 @@ jobs:
           key: fork-gradle-${{ hashFiles('mobile/android/**/*.gradle*', 'mobile/android/gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: fork-gradle-
 
+      - name: Setup Mise
+        uses: immich-app/devtools/actions/use-mise@e92a4508ccceb1df90266909c3d6a11346af1ca3
+        with:
+          github_token: ${{ github.token }}
+          working_directory: ./mobile
+
       - name: Install dependencies
-        working-directory: ./mobile
-        run: flutter pub get --enforce-lockfile
+        run: mise //mobile:install:ci
+
+      - name: Perform codegen
+        run: mise //mobile:codegen
 
       - name: Build arm64 APK
         working-directory: ./mobile
